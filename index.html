@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>EcoTrack — Smart Waste Collection &amp; Management System</title>
+<meta name="description" content="EcoTrack is a community waste management platform: garbage collection schedules, GPS-tagged waste reports, real-time notifications, and dashboards for residents, barangay officials and collection crews." />
+<meta name="theme-color" content="#228B22" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<link rel="stylesheet" href="assets/css/app.css" />
+</head>
+<body>
+
+<!-- ============================================================
+     TOASTS
+     ============================================================ -->
+<div id="toastStack" class="toast-stack" role="status" aria-live="polite"></div>
+
+<!-- ============================================================
+     PUBLIC SITE SHELL  (landing / auth)
+     ============================================================ -->
+<div id="publicShell">
+  <header class="pub-nav" id="pubNav">
+    <div class="container pub-nav__inner">
+      <a class="brand" href="#/" aria-label="EcoTrack home">
+        <span class="brand__mark"><i class="fa-solid fa-leaf" aria-hidden="true"></i></span>
+        <span class="brand__text">
+          <strong>EcoTrack</strong>
+          <small>Smart Waste Management</small>
+        </span>
+      </a>
+
+      <nav class="pub-nav__links" id="pubNavLinks" aria-label="Primary">
+        <button type="button" class="nav-link" data-scroll="features">Features</button>
+        <button type="button" class="nav-link" data-scroll="how">How it works</button>
+        <button type="button" class="nav-link" data-scroll="about">About</button>
+        <button type="button" class="nav-link" data-scroll="contact">Contact</button>
+      </nav>
+
+      <div class="pub-nav__actions">
+        <a class="btn btn--ghost btn--sm" href="#/login">Log in</a>
+        <a class="btn btn--primary btn--sm" href="#/register">Get Started</a>
+        <button class="icon-btn pub-nav__toggle" id="pubMenuBtn" type="button"
+                aria-label="Open menu" aria-expanded="false" aria-controls="pubNavLinks">
+          <i class="fa-solid fa-bars" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="publicView"></main>
+
+  <footer class="site-footer" id="contact">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand brand--light" href="#/">
+          <span class="brand__mark"><i class="fa-solid fa-leaf" aria-hidden="true"></i></span>
+          <span class="brand__text"><strong>EcoTrack</strong><small>Smart Waste Management</small></span>
+        </a>
+        <p>A community waste collection and monitoring platform built for barangays, local government units and the residents they serve.</p>
+        <div class="social-row" aria-label="Social media">
+          <a href="#/" aria-label="Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+          <a href="#/" aria-label="X"><i class="fa-brands fa-x-twitter" aria-hidden="true"></i></a>
+          <a href="#/" aria-label="Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
+          <a href="#/" aria-label="YouTube"><i class="fa-brands fa-youtube" aria-hidden="true"></i></a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Platform</h4>
+        <a href="#/register">Create an account</a>
+        <a href="#/login">Resident portal</a>
+        <a href="#/login">Barangay dashboard</a>
+        <a href="#/login">Collector app</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Barangay Office</h4>
+        <p><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Naga City Hall, Naga City</p>
+        <p><i class="fa-solid fa-phone" aria-hidden="true"></i> (02) 8123-4567</p>
+        <p><i class="fa-solid fa-envelope" aria-hidden="true"></i> hello@ecotrack.ph</p>
+        <p><i class="fa-solid fa-clock" aria-hidden="true"></i> Mon–Sat, 8:00 AM – 5:00 PM</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Quick links</h4>
+        <button type="button" class="linklike" data-scroll="features">Features</button>
+        <button type="button" class="linklike" data-scroll="how">How it works</button>
+        <button type="button" class="linklike" data-scroll="about">About EcoTrack</button>
+        <a href="#/register">Report garbage</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 EcoTrack Systems. Demo build — data is stored locally in your browser.</span>
+      <span class="footer-bottom__links">
+        <a href="#/">Privacy</a><a href="#/">Terms</a><a href="#/">Accessibility</a>
+      </span>
+    </div>
+  </footer>
+</div>
+
+<!-- ============================================================
+     APP SHELL  (resident / admin / collector dashboards)
+     ============================================================ -->
+<div id="appShell" hidden>
+  <aside class="sidebar" id="sidebar" aria-label="Dashboard navigation">
+    <div class="sidebar__head">
+      <a class="brand brand--light" href="#/">
+        <span class="brand__mark"><i class="fa-solid fa-leaf" aria-hidden="true"></i></span>
+        <span class="brand__text"><strong>EcoTrack</strong><small id="sidebarRole">Barangay Dashboard</small></span>
+      </a>
+      <button class="icon-btn sidebar__close" id="sidebarClose" type="button" aria-label="Close menu">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <nav class="sidebar__nav" id="sidebarNav" aria-label="Sections"></nav>
+
+    <div class="sidebar__foot">
+      <div class="sidebar-user">
+        <span class="avatar" id="sidebarAvatar">?</span>
+        <span class="sidebar-user__text">
+          <strong id="sidebarName">Guest</strong>
+          <small id="sidebarSub">Not signed in</small>
+        </span>
+      </div>
+      <button class="btn btn--outline-light btn--sm btn--block" id="btnLogout" type="button">
+        <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Sign out
+      </button>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay" hidden></div>
+
+  <div class="app-main">
+    <header class="topbar">
+      <button class="icon-btn topbar__menu" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+      </button>
+
+      <div class="topbar__title">
+        <h1 id="topbarTitle">Dashboard</h1>
+        <p id="topbarSub">Loading…</p>
+      </div>
+
+      <div class="topbar__actions">
+        <div class="notif-wrap">
+          <button class="icon-btn" id="notifBtn" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notifPanel">
+            <i class="fa-regular fa-bell" aria-hidden="true"></i>
+            <span class="notif-dot" id="notifDot" hidden></span>
+          </button>
+          <div class="notif-panel" id="notifPanel" hidden>
+            <div class="notif-panel__head">
+              <strong>Notifications</strong>
+              <button type="button" class="linklike" id="notifMarkAll">Mark all read</button>
+            </div>
+            <div class="notif-list" id="notifList"></div>
+            <a class="notif-panel__foot" id="notifAllLink" href="#/resident/notifications">View all notifications</a>
+          </div>
+        </div>
+
+        <div class="avatar-wrap">
+          <button class="avatar avatar--btn" id="avatarBtn" type="button" aria-label="Account menu" aria-expanded="false" aria-controls="avatarMenu">
+            <span id="avatarInitials">?</span>
+          </button>
+          <div class="avatar-menu" id="avatarMenu" hidden>
+            <div class="avatar-menu__head">
+              <strong id="menuName">Guest</strong>
+              <small id="menuUsername">—</small>
+            </div>
+            <a href="#/profile"><i class="fa-regular fa-user" aria-hidden="true"></i> My profile</a>
+            <button type="button" id="menuLogout"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Sign out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="appView" class="app-view"></main>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL + CONFIRM
+     ============================================================ -->
+<div class="modal" id="modal" hidden>
+  <div class="modal__backdrop" data-modal-close></div>
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <header class="modal__head">
+      <div>
+        <h2 id="modalTitle">Details</h2>
+        <p id="modalSub" hidden></p>
+      </div>
+      <button class="icon-btn" type="button" data-modal-close aria-label="Close dialog">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </header>
+    <div class="modal__body" id="modalBody"></div>
+    <footer class="modal__foot" id="modalFoot" hidden></footer>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/views.js"></script>
+<script src="assets/js/views-app.js"></script>
+<script src="assets/js/views-admin.js"></script>
+<script src="assets/js/views-collector.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
